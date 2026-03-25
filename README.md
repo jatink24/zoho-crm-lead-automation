@@ -18,8 +18,8 @@ This project automates lead creation in Zoho CRM by reading data from an Excel f
 
 ## 📁 Files Included
 
-* workflow.json → n8n workflow export
-* sample_leads.xlsx → test dataset (50 rows)
+* Zoho CRM Automation.json → n8n workflow export
+* sample_zoho_leads.xlsx → test dataset (50 rows)
 * screenshots → execution proof
 
 ---
@@ -27,7 +27,7 @@ This project automates lead creation in Zoho CRM by reading data from an Excel f
 ## 🚀 Setup Instructions
 
 1. Install n8n
-2. Import `workflow.json`
+2. Import `Zoho CRM Automation.json`
 3. Configure Zoho OAuth2 credentials:
 
    * Client ID
