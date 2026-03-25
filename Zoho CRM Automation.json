@@ -1,0 +1,223 @@
+{
+  "name": "Zoho CRM Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "lead",
+        "Company": "={{ $json.data.Company }}",
+        "lastName": "={{ $json.data.Last_Name }}",
+        "additionalFields": {
+          "Email": "={{ $json.data.Email }}",
+          "First_Name": "={{ $json.data.First_Name }}",
+          "Lead_Source": "={{ $json.data.Lead_Source }}",
+          "Mobile": "={{ $json.data.Phone }}"
+        }
+      },
+      "type": "n8n-nodes-base.zohoCrm",
+      "typeVersion": 1,
+      "position": [
+        448,
+        -128
+      ],
+      "id": "06124572-c6a3-421b-ace8-7cf730cda289",
+      "name": "Create a lead",
+      "credentials": {
+        "zohoOAuth2Api": {
+          "id": "38ApP2VUoeOBzYdp",
+          "name": "Zoho account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Zoho CRM Lead Generation",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Give your excel file",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -448,
+        -48
+      ],
+      "id": "da1ce2a9-99cd-47e5-8a12-600f257da9ca",
+      "name": "On form submission",
+      "webhookId": "6f23dd37-91ee-4aca-9a31-14c79dc1660f"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "Give_your_excel_file",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        -48
+      ],
+      "id": "33adae0d-5667-4e06-9b3b-7b09efd4717e",
+      "name": "Extracting Raw Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const row = item.json;\n\n  if (!row.First_Name || !row.Last_Name || !row.Email) {\n    return {\n      json: {\n        status: \"invalid\",\n        reason: \"Missing required fields\",\n        row\n      }\n    };\n  }\n\n  if (!row.Email.includes(\"@\")) {\n    return {\n      json: {\n        status: \"invalid\",\n        reason: \"Invalid email format\",\n        row\n      }\n    };\n  }\n\n  return {\n    json: {\n      status: \"valid\",\n      data: row\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -48
+      ],
+      "id": "116398f3-3fff-4ad5-9e96-08c88251d411",
+      "name": "Creating JSON data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8bcb1799-3e1c-45de-81e9-3d1c127d6128",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        -48
+      ],
+      "id": "99676f50-6778-407b-bb11-1844c29954e8",
+      "name": "Filtering out the Valid data "
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/109ldlU7KidfdaVBiD1Xo2dBupUJcHKvXEvMBBAULWCY/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/109ldlU7KidfdaVBiD1Xo2dBupUJcHKvXEvMBBAULWCY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        48
+      ],
+      "id": "802d5665-711e-43dc-8cc5-cffec2432255",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8KcCT9NHT04Kmun7",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extracting Raw Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extracting Raw Data": {
+      "main": [
+        [
+          {
+            "node": "Creating JSON data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creating JSON data": {
+      "main": [
+        [
+          {
+            "node": "Filtering out the Valid data ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtering out the Valid data ": {
+      "main": [
+        [
+          {
+            "node": "Create a lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "04616b0e-408b-4125-985d-02358099f0d1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8cc53be7df9e69e02b9754683a8c687a417adfe7a336472708a5e4969de77f37"
+  },
+  "id": "2h4cXGOegZXQwlGR",
+  "tags": []
+}
